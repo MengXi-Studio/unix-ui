@@ -798,3 +798,9 @@
 - **无效尝试**：在 `withDefaults` 的默认值行上加 `// @ts-ignore`、或在 script 顶部加 `// @ts-nocheck` 均无法稳定抑制（告警定位到编译器生成的 props 行，源码注释不跟随映射）；不要用这类抑制手段
 - 附带清理：`m-search` 的 `rightIcon` 由 `IconName | null` 改为 `string`（`''` 不显示）；可选函数 prop 直接不写默认值
 - 验证：`mp-weixin --compile true` 全量编译 `TS2769 = 0`；radio / search / number-keyboard / date-strip 演示页回归通过；文档 API 类型列已同步
+
+### #116 `cli launch web` 在纯 CLI 模式会卡死：默认 `--browser Built` 解析不出 URL
+- 现象：HBuilderX 5.34 下执行 `cli launch web --project <playground>`（含 `--compile true`）只打印 `HBuilderX Version` 后无任何编译日志、迟迟不退出；`lsof -i:5174` 无监听，IDE 日志 `.log` 里对应时刻只有 `[PluginHost] 无效的URL地址 undefined`
+- 原因：`--browser` 默认 `Built`（IDE 内置浏览器），纯 CLI 运行拿不到可打开的 URL，运行请求在「打开浏览器」阶段中断，编译根本没启动
+- 修法：显式传浏览器，`cli launch web --browser Chrome --project ...`，2.3s 编译完成并监听 5174；`--compile true` 会在 ready 后自动停止，需要持续服务时去掉该参数
+- 验证：同一命令下 `curl -H 'Accept: text/html' http://localhost:5174/unix-ui/playground/pages-sub/datetime/date-picker` 返回 200；日期选择页「自定义弹层组合」打开弹层后年/月/日居中项为 2026/11/29，console 无报错

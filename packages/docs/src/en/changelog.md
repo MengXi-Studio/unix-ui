@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.2] - 2026-11-29
+
+Fixes the wheels staying on the first item on first open when a picker panel is composed directly inside a custom `m-popup`.
+
+### Fixed
+
+- **m-picker / m-date-picker / m-time-picker / m-lunar-picker**: wheel columns now consume a popup visibility context (re-aligning to the current value when `m-popup` opens), and the positioning check retries at intervals instead of a single resend (so a pending layout or a hidden container no longer exhausts it); hosts no longer need to call `resetSelection()` + `reposition()` in `@open` ([#35](https://github.com/MengXi-Studio/unix-ui/issues/35))
+
 ## [0.8.1] - 2026-11-27
 
 Fixes `m-status-bar` not reserving space automatically on WeChat Mini Program and adds background capabilities.

@@ -103,7 +103,7 @@ picker.value?.$callMethod('getSelectedValue')
 | --- | --- |
 | confirm | Programmatic confirm |
 | resetSelection | Resets to the external value / now |
-| reposition | Re-aligns the wheels to the current value (called by the popup on `open`, once layout is ready) |
+| reposition | Re-aligns the wheels to the current value (called by the popup on `open` once layout is ready; also runs automatically when composed inside `m-popup`, otherwise call it once the container is visible) |
 | getSelectedValue | Returns the current time string |
 
 ### Slots

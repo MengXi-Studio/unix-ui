@@ -1,0 +1,18 @@
+/**
+ * m-popup 与后代选择面板的可见性上下文（跨组件共享，独立 .uts）
+ *
+ * m-popup provide 本上下文，基础选择面板（m-picker / m-date-picker / m-time-picker / m-lunar-picker）
+ * 在内部滚轮列处 inject：弹层从隐藏变为可见时，滚动视口才真正完成布局，
+ * 隐藏态下发的 scroll-top 会被小程序忽略，需在此刻按当前值重新定位滚轮（issue #35）。
+ * class 实现：非蒸汽（Kotlin/Swift）端不支持「含方法的对象字面量 type」。
+ */
+import { ref, Ref } from 'vue'
+
+/** provide / inject 配对 key（字符串 key，App 原生端无需 Symbol 支持） */
+export const POPUP_CONTEXT_KEY: string = '__mxi_popup__'
+
+/** 弹层注入上下文：可见性引用由 m-popup 随 show 同步更新 */
+export class PopupContext {
+	/** 弹层当前是否可见（true 时面板已完成布局，可重新定位滚轮） */
+	visible: Ref<boolean> = ref<boolean>(false)
+}

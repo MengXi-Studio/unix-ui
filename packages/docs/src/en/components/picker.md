@@ -122,7 +122,7 @@ picker.value?.$callMethod('getSelectedIndexes')
 | --- | --- |
 | confirm | Programmatic confirm |
 | resetSelection | Resets to the external value |
-| reposition | Re-aligns the wheels to the current selection (called by the popup on `open`, once layout is ready) |
+| reposition | Re-aligns the wheels to the current selection (called by the popup on `open` once layout is ready; also runs automatically when composed inside `m-popup`, otherwise call it once the container is visible) |
 | getSelectedValue | Returns the current value |
 | getSelectedIndexes | Returns the selected indexes |
 

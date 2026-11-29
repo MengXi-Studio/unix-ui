@@ -1,3 +1,7 @@
+## 0.8.2 (2026-11-29)
+
+- 修复在自定义 `m-popup` 内直接组合 `m-date-picker` / `m-time-picker` / `m-lunar-picker` / `m-picker` 时，首次打开滚轮停在首项：滚轮列新增弹层可见性上下文，弹层打开后自动重新定位；定位校验改为按间隔重试，宿主不再需要在 `@open` 手动调用 `resetSelection()` + `reposition()`（#35）
+
 ## 0.8.1 (2026-11-27)
 
 - 修复 `m-status-bar` 微信小程序端状态栏高度恒为 0：系统高度改在 `#ifndef WEB` 下读取（原仅 `#ifdef APP`），小程序自定义导航恢复占位；新增默认插槽（绝对铺满状态栏区域）与 `background` prop，可与业务头部共享背景（#33）

@@ -19,6 +19,7 @@
 
 <script setup lang="uts">
 	import { IconName } from '../m-icon/icons.uts'
+	import { PopupContext, POPUP_CONTEXT_KEY } from './context.uts'
 
 	/** 弹出方位 */
 	type PopupPosition = 'top' | 'bottom' | 'left' | 'right' | 'center'
@@ -96,6 +97,14 @@
 
 	/** 面板挂载标记：lazyRender=true 时首次 show 才置 true（此后不回退）；lazyRender=false 初始即挂载 */
 	const rendered = ref(!props.lazyRender)
+
+	/** 可见性上下文：随 show 同步，供内部滚轮列在弹层打开后重新定位（自定义弹层组合场景） */
+	const popupContext = new PopupContext()
+	popupContext.visible.value = props.show
+	watch((): boolean => props.show, (value: boolean) => {
+		popupContext.visible.value = value
+	})
+	provide(POPUP_CONTEXT_KEY, popupContext)
 
 	/** 面板内容销毁标记：destroyOnClose=true 时关闭动画结束后置 true，重开时复位 */
 	const destroyed = ref(false)

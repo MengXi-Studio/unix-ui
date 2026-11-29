@@ -1,5 +1,13 @@
 # 更新日志
 
+## [0.8.2] - 2026-11-29
+
+修复在自定义 `m-popup` 内直接组合选择面板时，首次打开滚轮停在首项的问题。
+
+### 修复
+
+- **m-picker / m-date-picker / m-time-picker / m-lunar-picker**：滚轮列新增弹层可见性上下文（`m-popup` 打开时按当前值自动重新定位），并把定位校验从单次重发改为按间隔重试（布局未完成 / 容器隐藏时不会耗尽），不再需要宿主在 `@open` 中手动调用 `resetSelection()` + `reposition()`（[#35](https://github.com/MengXi-Studio/unix-ui/issues/35)）
+
 ## [0.8.1] - 2026-11-27
 
 修复 `m-status-bar` 在微信小程序端无法自动占位的问题，并补上背景能力。

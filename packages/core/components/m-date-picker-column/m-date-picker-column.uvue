@@ -40,6 +40,7 @@
 	 * readonly 时任何滚动都会回弹到 model-value 对应位置且不上抛。
 	 */
 	import { DatePickerOption } from '../m-date-picker/date-picker.uts'
+	import { PopupContext, POPUP_CONTEXT_KEY } from '../m-popup/context.uts'
 
 	type Props = {
 		/** 列选项（已由面板应用 filter / formatter；null 按空列渲染） */
@@ -81,6 +82,12 @@
 
 	/** 绑定给 scroll-view 的滚动目标值（仅程序化定位时变更） */
 	const scrollTopRequest = ref<number>(0)
+	/** 所在 m-popup 的可见性上下文（非 m-popup 内组合时为 null） */
+	const popupContext = inject<PopupContext | null>(POPUP_CONTEXT_KEY, null)
+	/** 定位校验最大重发次数：隐藏态 / 布局未完成时按间隔重试，耗尽后等弹层可见事件或用户交互 */
+	const VERIFY_MAX_ATTEMPTS = 12
+	/** 定位校验重发间隔 ms */
+	const VERIFY_INTERVAL = 120
 	/** 实际滚动位置镜像（仅由 @scroll 回灌 SDK 真实位置，吸附判定与定位校验基准） */
 	const actualTop = ref<number>(0)
 	/** 视觉激活下标（滚动过程中实时更新，驱动透明度渐隐） */
@@ -203,7 +210,7 @@
 	 * scroll-top 会被忽略，若提前写入镜像，后续定位会误判「已到位」而直接跳过（issue #25）。
 	 * 定位校验内联在本函数内自递归：Android 端 setup 函数按声明顺序编译为局部函数，拆成前后两个函数会互相引用失败。
 	 */
-	function requestScroll(index: number, allowVerify: boolean = true) {
+	function requestScroll(index: number, allowVerify: boolean = true, attempt: number = 0) {
 		const target = index * props.optionHeight
 		programmatic = true
 		touchedAfterRequest = false
@@ -226,8 +233,9 @@
 		} else {
 			scrollTopRequest.value = target
 		}
-		// 布局未完成时 scroll-top 会被忽略且不产生 @scroll：延迟一帧按镜像复核，未到位则强制重发一次
-		// （只重试一层，避免隐藏态无限轮询；用户已接管滚动时以手势为准，不拉回）
+		// 布局未完成时 scroll-top 会被忽略且不产生 @scroll：延迟一帧按镜像复核，未到位则强制重发
+		// （隐藏态 / 首次挂载布局耗时较长时按间隔重试，耗尽后等 m-popup 可见事件触发 reposition；
+		// 用户已接管滚动时以手势为准，不拉回）
 		if (allowVerify) {
 			if (verifyTimer != -1) {
 				clearTimeout(verifyTimer)
@@ -238,10 +246,13 @@
 					return
 				}
 				const checkTarget = index * props.optionHeight
-				if (Math.abs(actualTop.value - checkTarget) >= 1) {
-					requestScroll(index, false)
+				if (Math.abs(actualTop.value - checkTarget) < 1) {
+					return
 				}
-			}, 120)
+				if (attempt < VERIFY_MAX_ATTEMPTS) {
+					requestScroll(index, true, attempt + 1)
+				}
+			}, VERIFY_INTERVAL)
 		}
 	}
 
@@ -355,6 +366,17 @@
 	watch((): number => props.positionToken, (_: number) => {
 		reposition()
 	}, { flush: 'post' })
+
+	// 所在 m-popup 由隐藏变为可见（自定义弹层直接组合面板）：视口完成布局后按当前下标重新定位（issue #35）
+	if (popupContext != null) {
+		const ctx = popupContext as PopupContext
+		watch((): boolean => ctx.visible.value, (visible: boolean) => {
+			if (!visible) {
+				return
+			}
+			reposition()
+		}, { flush: 'post' })
+	}
 
 	onMounted(() => {
 		activeIndex.value = props.modelValue

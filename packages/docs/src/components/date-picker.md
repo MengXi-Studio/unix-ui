@@ -184,8 +184,10 @@ picker.value?.$callMethod('confirm')
 | --- | --- | --- |
 | confirm | 程序化确认（等价点击确认按钮） | - |
 | resetSelection | 重置选择为 value（null 为今天） | - |
-| reposition | 按当前选中值重新定位滚轮（弹层 `open` 后布局可用时由弹层自动调用） | - |
+| reposition | 按当前选中值重新定位滚轮（弹层 `open` 后布局可用时由弹层自动调用；直接组合在 `m-popup` 内时同样自动定位，其他容器可在可见后手动调用） | - |
 | getSelectedDate | 读取当前选中日期 | - |
+
+在自定义弹层中直接组合时，`m-popup` 打开后组件会自动重新定位滚轮；若容器不是 `m-popup`（如自建 fixed 层），请在容器可见后再调用一次 `reposition()`——隐藏态下视口未完成布局，下发的 `scroll-top` 会被小程序忽略，滚轮会停在首项。
 
 ### Slots
 

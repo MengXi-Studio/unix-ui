@@ -116,8 +116,27 @@
 				<text class="caption">getSelectedDate 读取当前选中日期；confirm 程序化确认（派发 update:value 与 confirm）</text>
 			</view>
 
+			<text class="section" id="custom-popup">自定义弹层组合</text>
+			<view class="card">
+				<view class="demo-btn-row">
+					<m-button type="primary" size="small" @click="showCustomPopup = true">在 m-popup 内打开</m-button>
+				</view>
+				<text class="caption">首次打开即定位到 value 指定日期，无需在 @open 手动调用 reposition()</text>
+			</view>
+
 		</view>
 		</scroll-view>
+
+		<!-- 自定义弹层：直接组合 m-date-picker，验证弹层打开后自动定位（#35） -->
+		<m-popup v-model:show="showCustomPopup" position="bottom" round>
+			<m-date-picker
+				v-model:value="popupValue"
+				:min-date="popupMinDate"
+				:max-date="popupMaxDate"
+				:show-toolbar="false"
+				@confirm="onPopupConfirm"
+			/>
+		</m-popup>
 	</view>
 </template>
 
@@ -280,6 +299,20 @@
 		}
 		inst.$callMethod('confirm')
 		methodLog.value = 'confirm 已调用'
+	}
+
+	// ========== 9 自定义弹层组合 ==========
+	/** 自定义 m-popup 显隐 */
+	const showCustomPopup = ref<boolean>(false)
+	/** 弹层内日期面板选中值（默认今天，验证首开定位） */
+	const popupValue = ref<Date | null>(new Date())
+	const popupMinDate = new Date(1900, 0, 1)
+	const popupMaxDate = new Date(2100, 11, 31)
+
+	/** 弹层内日期确认：回写选中值并关闭弹层 */
+	const onPopupConfirm = (date: Date) => {
+		popupValue.value = date
+		showCustomPopup.value = false
 	}
 </script>
 

@@ -184,8 +184,10 @@ Call through a template ref (uvue components are invoked via `$callMethod`).
 | --- | --- | --- |
 | confirm | Programmatic confirm (same as clicking confirm) | - |
 | resetSelection | Resets the selection to value (`null` means today) | - |
-| reposition | Re-aligns the wheels to the current value (called by the popup on `open`, once layout is ready) | - |
+| reposition | Re-aligns the wheels to the current value (called by the popup on `open` once layout is ready; also runs automatically when composed inside `m-popup`, otherwise call it once the container is visible) | - |
 | getSelectedDate | Returns the currently selected date | - |
+
+When composed inside a custom popup, the wheels re-align automatically once `m-popup` opens. For any other container (e.g. a hand-rolled fixed layer), call `reposition()` once the container is visible — while hidden the viewport is not laid out, so the emitted `scroll-top` is ignored on mini programs and the wheels stay on the first item.
 
 ### Slots
 
